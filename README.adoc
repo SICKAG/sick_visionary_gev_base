@@ -1,0 +1,61 @@
+:toc:
+
+= sick_visionary_gev_base
+
+
+== Overview
+This repository provides the GenIStreamC library along with all required dependencies to work with the API. GenIStreamC is an SDK from SICK that provides an easy-to-use programming interface for communicating with GigE Vision (GEV) and GenICam–based cameras of the SICK Visionary camera family. It serves as the foundation for applications that need to:
+
+* discover Visionary devices on the network
+* configure device parameters
+* receive image and depth data streams, and calculate 3D point clouds
+* integrate Visionary cameras into custom processing pipelines
+
+== Licenses
+
+Third party licenses are documented in xref:3pp_licenses/README.adoc[3pp_licenses].
+
+== Supported Environments
+
+The repository delivers platform-specific binary builds and headers for three architectures:
+
+* Windows x64
+* Linux x64
+* Linux AArch64 (e.g. ARM-based embedded systems)
+
+This enables developers to integrate Visionary streaming cameras consistently across desktop, industrial PC, and embedded environments.
+
+Further information on the compilers used to build the library binaries and their required dependencies for individual platforms is provided in the xref:documentation/GettingStarted.adoc[GettingStarted] document.
+
+== Supported Hardware
+
+|===
+| **Device Name**                             | **Part No.**                                                                          | **Description**                         | **Firmware Version** | **Visionary Stream App version**
+| Visionary-T Mini AP (pass:[V3S145-1AAAAAA]) | link:https://www.sick.com/1127086[1127086]                                            | 3D time-of-flight camera                | 3.15.3               | 2.0.2
+| Visionary-B Two (pass:[V3S146-1AAAAAA])     | link:https://www.sick.com/1133032[1133032]                                            | 3D stereovision camera                  | 3.17.0               | 2.0.2
+| Visionary-S AP (pass:[V3S142-1AAxxxx])      | link:https://www.sick.com/1114320[1114320] link:https://www.sick.com/1114319[1114319] | 3D structured light stereovision camera | 3.17.0               | 2.0.2
+|===
+
+
+== Getting Started
+To begin working with the GenIStreamC library, start with the dedicated GettingStarted documentation included in this repository. It provides an overview of the library, describes the supported platforms, and guides you through the first integration steps.
+
+You can access it here: xref:documentation/GettingStarted.adoc[GettingStarted].
+
+This document explains:
+
+* how to set up your development environment
+* how to access the provided binaries and headers
+* how to link the GenIStreamC library in your application
+* where to find additional reference documentation
+
+== Changelog
+
+For details on recent updates, see the xref:CHANGELOG.adoc[Changelog].
+
+== Support
+
+Depending on the nature of your question, there are two support channels:
+
+1. For questions regarding the code shared in this repo, please check the FAQ first and link:../../issues[search if an issue already exists]. If a related issue doesn't exist, you can open a new issue using the link:../../issues/new/choose[issue form].
+2. For application or device specific questions, look for common solutions and knowledge articles on the link:https://support.sick.com/[Sick Support Portal]. If your question is not answered there, open a ticket on the link:https://support.sick.com/[Sick Support Portal].

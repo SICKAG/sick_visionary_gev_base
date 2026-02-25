@@ -1,0 +1,155 @@
+:source-highlighter: coderay
+
+include::attributes.adoc[]
+
+= Getting Started with GenIStreamC
+
+== Overview
+
+GenIStreamC is an SDK from SICK that provides an easy-to-use programming interface for accessing GigE Vision and GenICam–based cameras.
+
+While the library primarily targets the link:../README.adoc#supported-hardware[SICK Visionary camera family], it is designed to be camera‑agnostic.
+
+The library provides plain C API to ensure ABI stability, compiler version/config independence and an easy path to other language bindings. Optional helper utilities for C++ are included.
+
+== Project Repositories
+
+The library and its documentation live in the following repositories:
+
+link:{gev_base-url}[sick_visionary_gev_base]:: The base repository provides the development version of the GenIStreamC library for all supported platforms, including prebuilt binaries, development files (headers and libraries), and the complete reference documentation.
+
+link:{gev_samples-url}[sick_visionary_gev_samples]:: The samples project repository contains a tutorial demonstrating how to use the library with Visionary cameras. Further, a collection of task‑specific source code examples is available. +
+Additionally, it provides other samples (including Python scripts not directly related to GenIStreamC), extended documentation on Visionary camera features and network performance guidelines, as well as utility tools such as an IP configuration script.
+
+== Supported Environments
+
+The table below lists the platforms supported by GenIStreamC, along with details on the compilers used to build the library binaries and their required dependencies.
+
+[cols="1,1,1,3", options="header"]
+|===
+| Platform              | Compiler      | Version     | Notes   
+| Windows x64           | Visual Studio | 2022        | Requires corresponding runtime: Microsoft Visual C++ Redistributable for Visual Studio (https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170), if not already installed. OS version Windows 7 or later.
+| Linux x64             | GCC           | 12.4        | Glibc 2.30
+| Linux aarch64 (arm64) | GCC           | 12.2        | Glibc 2.34
+|===
+
+== Documentation
+
+The library comes complete with detailed documentation (spread across both `base` and `samples` repositories):
+
+* link:{gev_base-url}/{main-branch-dir}/documentation/html/index.html[Reference documentation] of the entire API, including explanation of its common principles.
+* link:{gev_samples-url}/{main-branch-dir}/tutorial/cpp/TutorialGenIStreamC.cpp[Tutorial example], walking the user through all main aspects of using the GenIStreamC library with SICK cameras (discovering the camera, configuration, acquiring images, receiving events, building the point cloud, ...). Focuses on SICK Visionary cameras. Includes specific hints related to usability, performance, etc.
+* Collection of smaller programming examples focusing on specific use-cases (see the link:{gev_samples-url}[sick_visionary_gev_samples] repository).
+* link:{gev_samples-url}/{main-branch-dir}/doc[Hardware specific documentation] of the SICK Visionary camera family features and network performance & configuration guidelines. 
+* Python link:{gev_samples-url}/{main-branch-dir}/tutorial/python/ip_config.py[IP configuration script] allowing to manage current and persistent IP address configuration of the connected cameras.
+
+== Library Package Structure
+
+The structure of the package slightly differs among operating systems, let's first describe the contents on the Windows version:
+
+[source]
+----
+GenIStreamC/ (Windows)
+├── bin/
+│   ├── genicam/
+│   ├── sick_gigevision_tl/
+├── include/
+├── lib/
+----
+
+Purpose/contents of individual directories:
+
+* `bin/`: DLL of GenIStreamC itself.
+* `bin/genicam/`: DLLs of GenICam GenApi reference implementation. They are loaded automatically by GenIStreamC when needed.
+* `bin/sick_gigevision_tl/`: CTI file of the SICK GenTL Producer for GigE Vision. It is loaded automatically by GenIStreamC when needed.
+* `include/`: Header files of GenIStreamC library.
+* `lib/`: LIB files of GenIStreamC library.
+
+The structure under Linux is analogous, with the main difference that the shared library files (SO files) of both GenIStreamC and its dependencies are located in `lib/` directory structure, not in `bin/`. Under Linux, the SO files contain both the executable code and the symbol/linking information.
+
+[source]
+----
+GenIStreamC/ (Linux)
+├── include/
+├── lib/
+│   ├── genicam/
+│   ├── sick_gigevision_tl/
+----
+
+NOTE: Neither of the package structure diagrams includes the `doc` or `licenses` directories which are delivered together with the package, common for all the platforms.
+
+== Building & Distributing GenIStreamC Based Applications
+
+=== Installation
+
+No installer is provided for the library. Integration is recommended via the CMake FetchContent module as part of a CMake based project, which will include the library and all dependencies.
+
+=== Build with CMake (recommended) 
+
+The easiest way to build a GenIStreamC based application is to use a CMake based project. All the examples provided for the library in the gev_samples repository come with a CMake project that will fetch the library and provide all required configuration. The CMake project files include documentation comments allowing to reuse/clone them in custom applications.
+
+For illustration, the following snippet will introduce a `GenIStreamC::GenIStreamC` target into your project, allowing you to link against it (target_link_libraries):
+
+----
+include(FetchContent)
+FetchContent_Declare(
+  gev_base
+  GIT_REPOSITORY https://github.com/SICKAG/sick_visionary_gev_base.git
+  GIT_TAG        main
+)
+FetchContent_MakeAvailable(gev_base)
+----
+
+=== Build with a Custom Project
+
+While CMake remains the recommended option, we provide the following brief instructions for users who need to set up their project manually using a different build system. 
+
+* `include/` and `lib/` directories should be added to the include and library paths of the project during the development phase.
+* `bin/` directory (under Windows) should be added to the PATH environment variable of the development and runtime system so that the DLL is found by the dynamic loader (or using alternative options such as setting the working directory).
+* You do not need to modify or reference the dependency directories directly (other dll/so/cti files), in particular they are not expected to be added to the PATH environment variable. The dependencies are loaded by GenIStreamC.dll itself.
+* On Linux, either rpath or ld.so.conf must be used to locate shared libraries.
+
+If further details are required, please check the advice in the provided CMake files, as recommended in the previous section.
+
+=== Running & Distributing
+
+At runtime, only the library itself and its dependencies are required: `bin/` directory tree under Windows, `lib/` tree under Linux. The relative location of the main GenIStreamC library and its dependencies in subdirectories must remain intact. The setup must guarantee that the dynamic loader finds the library: for example, the PATH mechanism under Windows, rpath under Linux.
+
+Note that the CMake based example projects (see previous sections) include project installation support. If possible, we recommend reusing those projects for custom user applications.
+
+The `SICK_copy_runtime_files` CMake helper function (provided with the library's CMake infrastructure) determines the correct SICK runtime directory based on the operating system and the configured target machine.
+It then adjusts the destination path so that configuration‑specific subdirectories (such as Debug or Release) are added when needed.
+The function creates a custom target named sick_copy_runtime, which copies the runtime files into the provided build/output directory.
+Because this target name is fixed, the function is intended to be called only once in a project.
+
+== Troubleshooting & Support
+
+Depending on the nature of your question, there are two support channels:
+
+. For questions regarding the code shared in this repository, please check the FAQ first and link:https://github.com/SICKAG/sick_visionary_gev_base/issues[search if an issue already exists]. If a related issue doesn't exist, you can open a new issue using the link:https://github.com/SICKAG/sick_visionary_gev_base/issues/new/choose[issue form].
+. For application or device specific questions, look for common solutions and knowledge articles on the link:https://support.sick.com/[SICK Support Portal]. If your question is not answered there, open a ticket on the link:https://support.sick.com/[SICK Support Portal].
+
+If issues occur, our support team may request additional diagnostic information.
+
+=== Log Files
+
+The GenIStreamC library, along with the GenTL Producer for GigE Vision on which it relies, can provide detailed operational logging. Because logging impacts performance, enable it only when requested or during troubleshooting.
+
+To enable logging in the GenIStreamC library, set the following environment variable:
+----
+SICK_GENISTREAM_LOGGING_LEVEL=99
+----
+
+To enable logging in the GenTL Producer, set the following environment variables:
+----
+SICK_GENTL_LOGGING=1
+SICK_GENTL_LOGGING_LEVEL=99
+----
+
+On Windows systems, the log goes to the debug output and can be monitored either directly in the debugger or using the link:https://learn.microsoft.com/en-us/sysinternals/downloads/debugview[DebugView] tool.
+
+On Linux systems, the log is directed to the standard error output (`stderr`).
+
+=== Network Traffic Dump
+
+In many cases, the network traffic dump is a useful source of information. It can be captured using  link:https://www.wireshark.org/[Wireshark] - follow its documentation for further instructions.

@@ -1,0 +1,11 @@
+ifdef::env-gitlab[]
+:gev_base-url: https://gitlab.sickcn.net/bcap/bu-mobile-perception/systemintegration/sick_visionary_gev_base
+:gev_samples-url: https://gitlab.sickcn.net/bcap/bu-mobile-perception/systemintegration/visionary_gev_samples
+:main-branch-dir: -/tree/develop
+endif::[]
+
+ifdef::env-github[]
+:gev_base-url: https://github.com/SICKAG/sick_visionary_gev_base
+:gev_samples-url: https://github.com/SICKAG/sick_visionary_gev_samples
+:main-branch-dir: tree/main
+endif::[]

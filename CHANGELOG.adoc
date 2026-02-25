@@ -1,0 +1,8 @@
+= sick_visionary_gev_base Changelog
+
+This document provides a summary of all notable changes for the sick_visionary_gev_base repository.
+For a detailed view of what was changed, please refer to the repository's commit history.
+
+== 1.0.0
+
+Initial release.

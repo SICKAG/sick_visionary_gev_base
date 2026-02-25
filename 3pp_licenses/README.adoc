@@ -1,0 +1,15 @@
+== Third Party Licenses
+
+This project uses the following third-party libraries and binaries.
+
+=== GenICam
+
+* Homepage: https://www.emva.org/standards-technology/genicam/
+* Version used: 3.4
+* License: xref:genicam/License_ReadMe.txt[`genicam/License_ReadMe.txt`]
+
+=== TinyXML2
+
+* Homepage: https://github.com/leethomason/tinyxml2
+* Version used: 8.0.0
+* License: xref:tinyxml2/LICENSE.txt[`tinyxml2/LICENSE.txt`]
